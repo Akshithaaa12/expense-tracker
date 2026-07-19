@@ -4,6 +4,67 @@
 
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+<style>
+    /* "See how it works" video modal */
+    .video-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background: rgba(15, 15, 15, 0.72);
+    }
+
+    .video-modal.is-open {
+        display: flex;
+    }
+
+    .video-modal-dialog {
+        position: relative;
+        width: min(900px, 100%);
+    }
+
+    .video-modal-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #000;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .video-modal-frame iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+
+    .video-modal-close {
+        position: absolute;
+        top: -2.75rem;
+        right: 0;
+        width: 2.25rem;
+        height: 2.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: none;
+        color: #ffffff;
+        font-size: 1.9rem;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .video-modal-close:hover {
+        opacity: 0.7;
+    }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -23,7 +84,7 @@
     </p>
     <div class="hero-buttons">
         <a href="{{ url_for('register') }}" class="hero-btn">Create free account</a>
-        <a href="#" class="hero-btn">See how it works</a>
+        <a href="#" class="hero-btn" id="see-how-btn">See how it works</a>
     </div>
 
     <div class="hero-preview">
@@ -102,4 +163,65 @@
     </div>
 </section>
 
+<!-- "See how it works" video modal -->
+<div class="video-modal" id="video-modal" aria-hidden="true">
+    <div class="video-modal-dialog" role="dialog" aria-modal="true" aria-label="How Spendly works">
+        <button class="video-modal-close" type="button" data-close aria-label="Close video">&times;</button>
+        <div class="video-modal-frame">
+            <!-- Placeholder video — replace the embed URL below with the real one. -->
+            <iframe id="video-modal-iframe"
+                    data-src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+                    src=""
+                    title="How Spendly works"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        var modal = document.getElementById("video-modal");
+        var iframe = document.getElementById("video-modal-iframe");
+        var openBtn = document.getElementById("see-how-btn");
+        if (!modal || !iframe || !openBtn) return;
+
+        var baseSrc = iframe.getAttribute("data-src");
+
+        function openModal(e) {
+            if (e) e.preventDefault();
+            // Setting src here starts loading/playing only when the modal opens.
+            var sep = baseSrc.indexOf("?") === -1 ? "?" : "&";
+            iframe.src = baseSrc + sep + "autoplay=1";
+            modal.classList.add("is-open");
+            modal.setAttribute("aria-hidden", "false");
+        }
+
+        function closeModal() {
+            modal.classList.remove("is-open");
+            modal.setAttribute("aria-hidden", "true");
+            // Clearing src unloads the player so audio/video stops immediately.
+            iframe.src = "";
+        }
+
+        openBtn.addEventListener("click", openModal);
+
+        // Close on the close button, or on any click outside the dialog (the overlay).
+        modal.addEventListener("click", function (e) {
+            if (e.target === modal || e.target.closest("[data-close]")) {
+                closeModal();
+            }
+        });
+
+        // Close on Escape for good measure.
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && modal.classList.contains("is-open")) {
+                closeModal();
+            }
+        });
+    })();
+</script>
 {% endblock %}
